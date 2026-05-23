@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TSAC URL Risk Checker</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="background-glow"></div>
+
+    <main class="app-shell">
+      <section class="hero-panel">
+        <div class="brand-row">
+          <div class="logo-badge">URL</div>
+          <div>
+            <h1>TSAC URL Risk Checker</h1>
+            <p>
+              Aplicatie web pentru autentificare, autorizare si analiza
+              URL-urilor suspecte.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-content">
+          <h2>Detecteaza rapid link-uri cu risc ridicat</h2>
+          <p>
+            Sistemul calculeaza un scor de risc pe baza unor reguli precum
+            folosirea HTTP, prezenta unei adrese IP, cuvinte suspecte,
+            subdomenii multiple si simboluri neobisnuite.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-card">
+              <span>01</span>
+              <strong>Autentificare JWT</strong>
+              <p>Acces securizat pe baza de token.</p>
+            </div>
+
+            <div class="feature-card">
+              <span>02</span>
+              <strong>Roluri user/admin</strong>
+              <p>Endpoint-uri protejate in functie de rol.</p>
+            </div>
+
+            <div class="feature-card">
+              <span>03</span>
+              <strong>Clasificare risc</strong>
+              <p>SAFE, SUSPICIOUS sau DANGEROUS.</p>
+            </div>
+
+            <div class="feature-card">
+              <span>04</span>
+              <strong>Istoric verificari</strong>
+              <p>Persistenta in baza de date SQLite.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="main-panel">
+        <nav class="top-nav">
+          <button class="nav-btn active" id="loginTab">Login</button>
+          <button class="nav-btn" id="registerTab">Register</button>
+          <button class="nav-btn hidden" id="dashboardTab">Dashboard</button>
+        </nav>
+
+        <div id="messageBox" class="message-box hidden"></div>
+
+        <section id="loginView" class="view active-view">
+          <div class="card">
+            <div class="card-header">
+              <p class="eyebrow">Autentificare</p>
+              <h2>Intra in cont</h2>
+              <p>Foloseste emailul si parola pentru a obtine token-ul JWT.</p>
+            </div>
+
+            <form id="loginForm" class="form">
+              <label>
+                Email
+                <input
+                  type="email"
+                  id="loginEmail"
+                  placeholder="Introdu emailul"
+                  required
+                />
+              </label>
+
+              <label>
+                Parola
+                <input
+                  type="password"
+                  id="loginPassword"
+                  placeholder="Introdu parola"
+                  required
+                />
+              </label>
+
+              <button type="submit" class="primary-btn">Login</button>
+            </form>
+
+            <p class="small-note">
+              Nu ai cont? Creeaza unul din pagina Register, apoi revino la
+              autentificare.
+            </p>
+          </div>
+        </section>
+
+        <section id="registerView" class="view">
+          <div class="card">
+            <div class="card-header">
+              <p class="eyebrow">Cont nou</p>
+              <h2>Creeaza utilizator</h2>
+              <p>
+                Parola trebuie sa aiba minim 8 caractere, litera mare, litera
+                mica, cifra si simbol. Conturile create public primesc automat
+                rolul user. Conturile admin pot fi create doar de un
+                administrator.
+              </p>
+            </div>
+
+            <form id="registerForm" class="form">
+              <label>
+                Email
+                <input
+                  type="email"
+                  id="registerEmail"
+                  placeholder="exemplu@email.com"
+                  required
+                />
+              </label>
+
+              <label>
+                Parola
+                <input
+                  type="password"
+                  id="registerPassword"
+                  placeholder="Parola complexa"
+                  required
+                />
+              </label>
+
+              <button type="submit" class="primary-btn">Creeaza cont</button>
+            </form>
+          </div>
+        </section>
+
+        <section id="dashboardView" class="view">
+          <div class="dashboard-header">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2>Bun venit, <span id="currentUserEmail">-</span></h2>
+              <p>
+                Rol curent:
+                <span id="currentUserRole" class="role-badge">-</span>
+              </p>
+            </div>
+
+            <button id="logoutBtn" class="secondary-btn">Logout</button>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card url-card">
+              <div class="card-header">
+                <p class="eyebrow">Verificare URL</p>
+                <h2>Analizeaza un link</h2>
+                <p>Introdu un URL complet, cu http:// sau https://.</p>
+              </div>
+
+              <form id="urlForm" class="form">
+                <label>
+                  URL
+                  <input
+                    type="text"
+                    id="urlInput"
+                    placeholder="https://example.com"
+                    required
+                  />
+                </label>
+
+                <button type="submit" class="primary-btn">Verifica URL</button>
+              </form>
+
+              <div id="resultCard" class="result-card hidden">
+                <div class="result-top">
+                  <span id="classificationBadge" class="risk-badge">SAFE</span>
+                  <span id="scoreValue" class="score-text">0/100</span>
+                </div>
+
+                <p id="checkedUrl" class="checked-url"></p>
+
+                <div>
+                  <strong>Motive:</strong>
+                  <ul id="reasonsList"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="card history-card">
+              <div class="card-header compact">
+                <p class="eyebrow">Istoric</p>
+                <h2>Verificarile mele</h2>
+              </div>
+
+              <button id="refreshHistoryBtn" class="secondary-btn full-width">
+                Reincarca istoric
+              </button>
+
+              <div id="historyList" class="list-box"></div>
+            </div>
+          </div>
+
+          <div id="adminPanel" class="card admin-panel hidden">
+            <div class="card-header compact">
+              <p class="eyebrow">Admin</p>
+              <h2>Zona administrator</h2>
+              <p>
+                Vizibila doar pentru utilizatorii cu rol admin. De aici pot fi
+                create conturi noi si pot fi consultate verificarile globale.
+              </p>
+            </div>
+
+            <div class="admin-actions">
+              <button id="loadUsersBtn" class="secondary-btn">
+                Incarca useri
+              </button>
+              <button id="loadAllChecksBtn" class="secondary-btn">
+                Incarca toate verificarile
+              </button>
+            </div>
+
+            <div class="admin-grid">
+              <form id="adminCreateUserForm" class="form admin-create-form">
+                <h3>Creeaza cont</h3>
+
+                <label>
+                  Email nou
+                  <input
+                    type="email"
+                    id="adminCreateEmail"
+                    placeholder="utilizator@email.com"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Parola
+                  <input
+                    type="password"
+                    id="adminCreatePassword"
+                    placeholder="Parola sigura"
+                    required
+                  />
+                </label>
+
+                <label>
+                  Rol
+                  <select id="adminCreateRole">
+                    <option value="user">user</option>
+                    <option value="admin">admin</option>
+                  </select>
+                </label>
+
+                <button type="submit" class="primary-btn">Creeaza cont</button>
+              </form>
+
+              <div>
+                <h3>Useri</h3>
+                <div id="adminUsersList" class="list-box"></div>
+              </div>
+            </div>
+
+            <div class="admin-global-section">
+              <h3>Verificari globale</h3>
+              <div id="adminChecksList" class="list-box"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
